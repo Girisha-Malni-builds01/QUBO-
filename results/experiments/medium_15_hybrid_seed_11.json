@@ -1,0 +1,148 @@
+{
+  "experiment_id": "medium_15_hybrid_seed_11",
+  "timestamp_utc": "2026-12-10T05:04:32.908596+00:00",
+  "dataset_id": "medium_15",
+  "dataset_label": "Medium (15 packages, tight payload)",
+  "input_sha256": "0734055da69f1e21a0e699ceab0278e15e71cd5960a03800ec418aaf152a1f13",
+  "container_id": "C20_MEDIUM",
+  "container_length_mm": 5900,
+  "container_width_mm": 2350,
+  "container_height_mm": 2390,
+  "container_max_payload_kg": 1800.0,
+  "algorithm": "Hybrid QUBO + SA",
+  "solver_backend": "dwave-neal SimulatedAnnealingSampler",
+  "quantum_hardware_used": false,
+  "leap_credentials_available": false,
+  "random_seed": 11,
+  "solver_parameters": {
+    "num_reads": 50,
+    "max_candidates_per_package": 8
+  },
+  "packages_total": 15,
+  "packages_packed": 11,
+  "packages_rejected": 4,
+  "total_loaded_volume_mm3": 5442000000,
+  "total_loaded_volume_m3": 5.442,
+  "volume_utilisation_percent": 16.4226,
+  "total_loaded_weight_kg": 1775.0,
+  "weight_utilisation_percent": 98.6111,
+  "total_runtime_sec": 0.280745,
+  "candidate_generation_sec": 0.00156,
+  "qubo_build_sec": 0.034592,
+  "solver_sec": 0.244398,
+  "repair_sec": 0.000195,
+  "candidate_count": 120,
+  "qubo_variables": 141,
+  "qubo_interactions": 9870,
+  "qubo_selected_raw": 11,
+  "qubo_dropped_count": 0,
+  "repair_added_count": 0,
+  "repair_changed_solution": false,
+  "boundary_violations": 0,
+  "overlap_violations": 0,
+  "weight_violation": false,
+  "feasible": true,
+  "status": "success",
+  "error": null,
+  "placements": [
+    {
+      "package_id": "M01",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "length": 900,
+      "width": 800,
+      "height": 1500
+    },
+    {
+      "package_id": "M02",
+      "x": 900,
+      "y": 0,
+      "z": 0,
+      "length": 850,
+      "width": 1300,
+      "height": 700
+    },
+    {
+      "package_id": "M03",
+      "x": 1750,
+      "y": 0,
+      "z": 0,
+      "length": 1200,
+      "width": 800,
+      "height": 700
+    },
+    {
+      "package_id": "M14",
+      "x": 2950,
+      "y": 0,
+      "z": 0,
+      "length": 650,
+      "width": 750,
+      "height": 1050
+    },
+    {
+      "package_id": "M04",
+      "x": 3700,
+      "y": 0,
+      "z": 0,
+      "length": 600,
+      "width": 750,
+      "height": 1100
+    },
+    {
+      "package_id": "M05",
+      "x": 4450,
+      "y": 0,
+      "z": 0,
+      "length": 600,
+      "width": 1000,
+      "height": 700
+    },
+    {
+      "package_id": "M15",
+      "x": 5150,
+      "y": 0,
+      "z": 0,
+      "length": 700,
+      "width": 900,
+      "height": 600
+    },
+    {
+      "package_id": "M06",
+      "x": 1750,
+      "y": 800,
+      "z": 0,
+      "length": 550,
+      "width": 650,
+      "height": 950
+    },
+    {
+      "package_id": "M07",
+      "x": 2400,
+      "y": 800,
+      "z": 0,
+      "length": 900,
+      "width": 600,
+      "height": 550
+    },
+    {
+      "package_id": "M08",
+      "x": 4450,
+      "y": 1000,
+      "z": 0,
+      "length": 850,
+      "width": 600,
+      "height": 500
+    },
+    {
+      "package_id": "M09",
+      "x": 5300,
+      "y": 1000,
+      "z": 0,
+      "length": 500,
+      "width": 550,
+      "height": 800
+    }
+  ]
+}

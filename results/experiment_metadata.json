@@ -1,0 +1,30 @@
+{
+  "generated_utc": "2026-12-10T05:04:36.511312+00:00",
+  "os": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "python_version": "3.14.3",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "dimod": "0.12.24",
+    "dwave-neal": "0.6.0",
+    "plotly": "7.2.0"
+  },
+  "backend": {
+    "solver_backend": "dwave-neal SimulatedAnnealingSampler",
+    "execution_mode": "Classical simulated annealing (CPU)",
+    "quantum_hardware_used": false,
+    "leap_credentials_available": false,
+    "backend_note": "D-Wave Leap credentials unavailable; using local classical SimulatedAnnealingSampler (not quantum hardware)."
+  },
+  "runtime_boundaries": {
+    "classical_ffd": "Wall-clock seconds around first_fit_decreasing(container, packages).",
+    "hybrid_qubo_sa": "Separate time.perf_counter() measurements for candidate_generation_sec, qubo_build_sec, solver_sec (SimulatedAnnealingSampler.sample), and repair_sec; total_runtime_sec is their sum."
+  },
+  "datasets_evaluated": [
+    "large_20",
+    "medium_15",
+    "small_10"
+  ],
+  "total_runs_recorded": 18
+}

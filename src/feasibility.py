@@ -8,6 +8,7 @@ def validate_packing(container: Container, packages: list[Package],
     package_map = {p.package_id: p for p in packages}
     errors = []
     seen = Counter()
+    invalid_ids = set()
     total_weight = 0.0
     total_volume = 0
 
@@ -15,15 +16,17 @@ def validate_packing(container: Container, packages: list[Package],
         seen[pl.package_id] += 1
         if pl.package_id not in package_map:
             errors.append(f"Unknown package ID: {pl.package_id}")
+            invalid_ids.add(pl.package_id)
             continue
         pkg = package_map[pl.package_id]
         total_weight += pkg.weight
         total_volume += pl.volume
         if seen[pl.package_id] > 1:
             errors.append(f"Package {pl.package_id} is placed more than once.")
+            invalid_ids.add(pl.package_id)
         if not within_bounds(container, pl):
             errors.append(f"Package {pl.package_id} is outside container bounds.")
-        allowed = set()
+            invalid_ids.add(pl.package_id)
         if pkg.can_rotate:
             from .geometry import orientations
             allowed = set(orientations(pkg))
@@ -31,8 +34,10 @@ def validate_packing(container: Container, packages: list[Package],
             allowed = {(pkg.length, pkg.width, pkg.height)}
         if (pl.length, pl.width, pl.height) not in allowed:
             errors.append(f"Package {pl.package_id} has an unpermitted orientation.")
+            invalid_ids.add(pl.package_id)
         if min(pl.length, pl.width, pl.height) <= 0:
             errors.append(f"Package {pl.package_id} has non-positive dimensions.")
+            invalid_ids.add(pl.package_id)
 
     for i in range(len(placements)):
         for j in range(i + 1, len(placements)):
@@ -41,21 +46,14 @@ def validate_packing(container: Container, packages: list[Package],
                 continue
             if overlaps(a, b):
                 errors.append(f"Packages {a.package_id} and {b.package_id} overlap.")
+                invalid_ids.add(a.package_id)
+                invalid_ids.add(b.package_id)
 
     if total_weight > container.max_payload_weight + 1e-9:
         errors.append(
             f"Payload exceeded: {total_weight:.2f} kg > "
             f"{container.max_payload_weight:.2f} kg."
         )
-
-    # A package contributes to accepted metrics only if its ID is known,
-    # unique, in bounds, correctly oriented, and not involved in a collision.
-    invalid_ids = set()
-    for msg in errors:
-        for pid in package_map:
-            if pid in msg:
-                invalid_ids.add(pid)
-    if total_weight > container.max_payload_weight + 1e-9:
         invalid_ids.update(seen.keys())
 
     valid_ids = set(seen) - invalid_ids

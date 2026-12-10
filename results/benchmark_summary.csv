@@ -1,0 +1,7 @@
+dataset_id,dataset_label,algorithm,packages_total,runs_attempted,runs_succeeded,runs_failed,feasible_runs,mean_packages_packed,best_packages_packed,mean_utilisation_pct,best_utilisation_pct,stdev_utilisation_pct,mean_weight_utilisation_pct,best_weight_utilisation_pct,mean_runtime_sec,best_runtime_sec,stdev_runtime_sec,mean_solver_sec,mean_candidates,mean_qubo_variables,mean_qubo_interactions,mean_repair_added,mean_qubo_dropped,repair_modified_runs
+small_10,Small (10 packages),Classical FFD,10,1,1,0,1,10.0,10,13.2826,13.2826,0.0,5.0682,5.0682,0.000775,0.000775,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0
+small_10,Small (10 packages),Hybrid QUBO + SA,10,5,5,0,5,10.0,10,13.2826,13.2826,0.0,5.0682,5.0682,0.174497,0.171275,0.003761,0.155142,80.0,105.0,5460.0,0.0,0.0,0
+medium_15,"Medium (15 packages, tight payload)",Classical FFD,15,1,1,0,1,11.0,11,16.4226,16.4226,0.0,98.6111,98.6111,0.001231,0.001231,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0
+medium_15,"Medium (15 packages, tight payload)",Hybrid QUBO + SA,15,5,5,0,5,12.8,14,16.258,16.4226,0.1502,96.9444,98.6111,0.291503,0.280745,0.021152,0.25467,120.0,141.0,9870.0,1.8,0.0,3
+large_20,"Larger (20 packages, tight payload)",Classical FFD,20,1,1,0,1,11.0,11,23.6666,23.6666,0.0,98.5417,98.5417,0.001264,0.001264,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0
+large_20,"Larger (20 packages, tight payload)",Hybrid QUBO + SA,20,5,5,0,5,12.6,15,23.5038,23.6666,0.2229,99.0583,99.8333,0.42051,0.419217,0.001182,0.357244,160.0,182.0,16471.0,2.4,0.0,5

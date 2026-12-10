@@ -11,10 +11,19 @@ import plotly.express as px
 import streamlit as st
 
 from src.classical.ffd import first_fit_decreasing
+from src.evaluation.experiments import (
+    SCENARIO_SPECS,
+    generate_experiment_insights,
+    load_scenario,
+    persist_experiment_bundle,
+    run_dataset_experiment,
+    select_3d_arrangements,
+    summarize_experiments,
+)
 from src.feasibility import validate_packing
-from src.hybrid.solver import run_hybrid
+from src.hybrid.solver import detect_solver_backend, run_hybrid
 from src.io_utils import load_packages, packages_from_upload
-from src.models import Container
+from src.models import Container, Placement
 from src.visualisation.container_3d import CAMERA_PRESETS, package_color_map, packing_figure
 from pqc.client import run_client_session
 from pqc.kem import generate_keypair as kem_keygen
@@ -356,8 +365,9 @@ if st.session_state["show_importer"]:
                 st.rerun()
 
 # Top-level Navigation Tabs
-main_tab, pqc_tab, bench_tab = st.tabs([
+main_tab, exp_tab, pqc_tab, bench_tab = st.tabs([
     "Container Load",
+    "Experimental Benchmarking",
     "PQC Client-Server Demo (ML-KEM & ML-DSA)",
     "Performance Study & Research Report",
 ])
@@ -844,3 +854,304 @@ with bench_tab:
         st.markdown(report_path.read_text(encoding="utf-8"))
     else:
         st.info("Research report will appear here once generated at `reports/RESEARCH_REPORT.md`.")
+
+
+# ==============================================================================
+# TAB 4: EXPERIMENTAL BENCHMARKING (DAY 4 CLASSICAL VS HYBRID STUDY)
+# ==============================================================================
+with exp_tab:
+    st.markdown("#### Reproducible Experimental Benchmarking: Classical FFD vs Hybrid QUBO + SA")
+    backend_meta = detect_solver_backend("simulated_annealing")
+    st.caption(
+        f"Backend: **{backend_meta['solver_backend']}** — {backend_meta['backend_note']}"
+    )
+
+    exp_left, exp_right = st.columns([1.05, 2.15], gap="medium")
+    with exp_left:
+        with st.container(border=True):
+            st.markdown("**Experiment Configuration**")
+            dataset_choice = st.selectbox(
+                "Dataset selection",
+                [
+                    "all_builtin",
+                    "small_10",
+                    "medium_15",
+                    "large_20",
+                    "active_custom",
+                ],
+                format_func=lambda x: {
+                    "all_builtin": "All 3 Built-in Scenarios (10, 15, 20 pkgs)",
+                    "small_10": "Small (10 packages)",
+                    "medium_15": "Medium (15 packages, tight payload)",
+                    "large_20": "Larger (20 packages, tight payload)",
+                    "active_custom": f"Active / Uploaded Dataset ({len(packages)} pkgs)",
+                }[x],
+            )
+            exp_repeats = st.slider("Hybrid repeated runs per scenario", min_value=5, max_value=15, value=5, step=1)
+            exp_reads = st.slider("Simulated annealing reads", min_value=10, max_value=200, value=50, step=10, key="exp_reads")
+            exp_cands = st.slider("Candidates per package", min_value=2, max_value=12, value=8, step=1, key="exp_cands")
+
+            run_exp_btn = st.button("Run Experiments", type="primary", use_container_width=True)
+
+            if run_exp_btn:
+                progress_bar = st.progress(0.0, text="Preparing reproducible experiment suite...")
+                all_records = []
+                if dataset_choice == "all_builtin":
+                    targets = list(SCENARIO_SPECS.keys())
+                    total_scenarios = len(targets)
+                    for s_idx, sid in enumerate(targets):
+                        s_label, s_container, s_pkgs = load_scenario(sid, base_dir=ROOT)
+
+                        def _cb(step, total, msg, base_idx=s_idx, n_sc=total_scenarios):
+                            frac = (base_idx + (step / max(1, total))) / n_sc
+                            progress_bar.progress(min(1.0, frac), text=msg)
+
+                        all_records.extend(
+                            run_dataset_experiment(
+                                dataset_id=sid,
+                                dataset_label=s_label,
+                                container=s_container,
+                                packages=s_pkgs,
+                                repeats=int(exp_repeats),
+                                num_reads=int(exp_reads),
+                                max_candidates_per_package=int(exp_cands),
+                                progress_callback=_cb,
+                            )
+                        )
+                elif dataset_choice == "active_custom":
+                    def _cb_custom(step, total, msg):
+                        progress_bar.progress(min(1.0, step / max(1, total)), text=msg)
+
+                    all_records = run_dataset_experiment(
+                        dataset_id="custom_active",
+                        dataset_label=dataset_label,
+                        container=container,
+                        packages=packages,
+                        repeats=int(exp_repeats),
+                        num_reads=int(exp_reads),
+                        max_candidates_per_package=int(exp_cands),
+                        progress_callback=_cb_custom,
+                    )
+                else:
+                    s_label, s_container, s_pkgs = load_scenario(dataset_choice, base_dir=ROOT)
+
+                    def _cb_one(step, total, msg):
+                        progress_bar.progress(min(1.0, step / max(1, total)), text=msg)
+
+                    all_records = run_dataset_experiment(
+                        dataset_id=dataset_choice,
+                        dataset_label=s_label,
+                        container=s_container,
+                        packages=s_pkgs,
+                        repeats=int(exp_repeats),
+                        num_reads=int(exp_reads),
+                        max_candidates_per_package=int(exp_cands),
+                        progress_callback=_cb_one,
+                    )
+
+                exp_summary = summarize_experiments(all_records)
+                exp_insights = generate_experiment_insights(all_records, exp_summary)
+                persist_experiment_bundle(all_records, exp_summary, exp_insights, out_dir=ROOT / "results")
+                st.session_state["exp_bundle"] = {
+                    "runs": all_records,
+                    "summary": exp_summary,
+                    "insights": exp_insights,
+                }
+                progress_bar.progress(1.0, text="Experiments completed and saved to results/.")
+
+    # Load from session state or persisted results/benchmark_summary.json
+    exp_bundle = st.session_state.get("exp_bundle")
+    summary_json_path = ROOT / "results" / "benchmark_summary.json"
+    if exp_bundle is None and summary_json_path.exists():
+        try:
+            exp_bundle = json.loads(summary_json_path.read_text(encoding="utf-8"))
+        except Exception:
+            exp_bundle = None
+
+    with exp_right:
+        if not exp_bundle or not exp_bundle.get("runs"):
+            st.info("Select a dataset configuration and click **Run Experiments** to evaluate Classical FFD vs Hybrid QUBO + SA.")
+        else:
+            runs_df = pd.DataFrame(exp_bundle["runs"])
+            sum_df = pd.DataFrame(exp_bundle["summary"])
+            insights_data = exp_bundle.get("insights", {})
+
+            # Statistical Comparison Table
+            st.markdown("**Statistical Performance Summary (Post-Repair & Independent Validation)**")
+            display_cols = [
+                "dataset_label", "algorithm", "runs_succeeded", "feasible_runs",
+                "mean_packages_packed", "best_packages_packed",
+                "mean_utilisation_pct", "best_utilisation_pct", "stdev_utilisation_pct",
+                "mean_weight_utilisation_pct", "mean_runtime_sec", "best_runtime_sec",
+                "mean_candidates", "mean_qubo_variables", "mean_qubo_interactions",
+                "repair_modified_runs",
+            ]
+            available_cols = [c for c in display_cols if c in sum_df.columns]
+            st.dataframe(sum_df[available_cols], hide_index=True, width="stretch")
+
+            # Export buttons
+            ex1, ex2 = st.columns(2)
+            with ex1:
+                st.download_button(
+                    "Export Summary CSV",
+                    data=sum_df.to_csv(index=False),
+                    file_name="benchmark_summary.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                )
+            with ex2:
+                st.download_button(
+                    "Export Full Results JSON",
+                    data=json.dumps(exp_bundle, indent=2),
+                    file_name="benchmark_summary.json",
+                    mime="application/json",
+                    use_container_width=True,
+                )
+
+    if exp_bundle and exp_bundle.get("runs"):
+        runs_df = pd.DataFrame(exp_bundle["runs"])
+        sum_df = pd.DataFrame(exp_bundle["summary"])
+        insights_data = exp_bundle.get("insights", {})
+        ok_df = runs_df[runs_df["status"] == "success"].copy()
+
+        # Visual Analytics (Plotly)
+        st.markdown("##### Comparative Visual Analytics")
+        vc1, vc2 = st.columns(2)
+        with vc1:
+            fig_bar = px.bar(
+                sum_df,
+                x="dataset_label",
+                y="mean_utilisation_pct",
+                color="algorithm",
+                barmode="group",
+                error_y="stdev_utilisation_pct",
+                title="Mean Volume Utilisation (%): Classical FFD vs Hybrid QUBO + SA",
+                template="plotly_white",
+                color_discrete_map={"Classical FFD": "#0d9488", "Hybrid QUBO + SA": "#3b82f6"},
+            )
+            fig_bar.update_layout(height=340, margin=dict(t=40, b=40))
+            st.plotly_chart(fig_bar, width="stretch")
+        with vc2:
+            hy_ok_df = ok_df[ok_df["algorithm"] == "Hybrid QUBO + SA"]
+            if not hy_ok_df.empty:
+                fig_box = px.box(
+                    hy_ok_df,
+                    x="dataset_label",
+                    y="volume_utilisation_percent",
+                    points="all",
+                    title="Repeated Hybrid Utilisation Distribution Across Seeds (%)",
+                    template="plotly_white",
+                    color_discrete_sequence=["#3b82f6"],
+                )
+                fig_box.update_layout(height=340, margin=dict(t=40, b=40))
+                st.plotly_chart(fig_box, width="stretch")
+
+        vc3, vc4 = st.columns(2)
+        with vc3:
+            fig_rt = px.bar(
+                sum_df,
+                x="dataset_label",
+                y="mean_runtime_sec",
+                color="algorithm",
+                barmode="group",
+                title="Mean Total Execution Time (seconds)",
+                template="plotly_white",
+                color_discrete_map={"Classical FFD": "#0d9488", "Hybrid QUBO + SA": "#3b82f6"},
+            )
+            fig_rt.update_layout(height=340, margin=dict(t=40, b=40))
+            st.plotly_chart(fig_rt, width="stretch")
+        with vc4:
+            if not ok_df.empty:
+                pkg_dist = ok_df.groupby(["dataset_label", "algorithm"], as_index=False)[
+                    ["packages_packed", "packages_rejected"]
+                ].mean()
+                pkg_melt = pkg_dist.melt(
+                    id_vars=["dataset_label", "algorithm"],
+                    value_vars=["packages_packed", "packages_rejected"],
+                    var_name="Status",
+                    value_name="Packages",
+                )
+                fig_pkg = px.bar(
+                    pkg_melt,
+                    x="dataset_label",
+                    y="Packages",
+                    color="Status",
+                    facet_col="algorithm",
+                    title="Mean Package Loading Distribution (Packed vs Rejected)",
+                    template="plotly_white",
+                    color_discrete_map={"packages_packed": "#16a34a", "packages_rejected": "#ef4444"},
+                )
+                fig_pkg.update_layout(height=340, margin=dict(t=50, b=40))
+                st.plotly_chart(fig_pkg, width="stretch")
+
+        # 3D Arrangement Comparison (Reusing packing_figure)
+        st.markdown("##### 3D Loading Arrangement Comparison")
+        dataset_options = list(dict.fromkeys(runs_df["dataset_id"].tolist()))
+        d3_c1, d3_c2 = st.columns([1.2, 2.0])
+        with d3_c1:
+            sel_ds = st.selectbox(
+                "Scenario for 3D comparison",
+                dataset_options,
+                format_func=lambda sid: next(
+                    (r["dataset_label"] for r in exp_bundle["runs"] if r["dataset_id"] == sid),
+                    sid,
+                ),
+            )
+            arr_choice = st.radio(
+                "Select loading arrangement",
+                ["classical", "best_hybrid", "mean_hybrid"],
+                format_func=lambda k: {
+                    "classical": "Classical FFD arrangement",
+                    "best_hybrid": "Best Hybrid QUBO + SA run",
+                    "mean_hybrid": "Mean-performing Hybrid run",
+                }[k],
+            )
+            arr_map = select_3d_arrangements(exp_bundle["runs"], sel_ds)
+            chosen_rec = arr_map.get(arr_choice)
+            if chosen_rec:
+                st.metric("Volume Utilisation", f"{chosen_rec['volume_utilisation_percent']:.2f}%")
+                st.metric("Packages Packed", f"{chosen_rec['packages_packed']}/{chosen_rec['packages_total']}")
+                st.metric("Runtime", f"{chosen_rec['total_runtime_sec']:.4f} s")
+                st.caption(
+                    f"Seed: `{chosen_rec['random_seed']}` | Feasible: `{chosen_rec['feasible']}` | "
+                    f"Repair added: `{chosen_rec.get('repair_added_count', 0)}`"
+                )
+        with d3_c2:
+            if chosen_rec and chosen_rec.get("placements"):
+                rec_container = Container(
+                    chosen_rec["container_id"],
+                    int(chosen_rec["container_length_mm"]),
+                    int(chosen_rec["container_width_mm"]),
+                    int(chosen_rec["container_height_mm"]),
+                    float(chosen_rec["container_max_payload_kg"]),
+                )
+                rec_placements = [Placement(**p) for p in chosen_rec["placements"]]
+                fig_3d_cmp = packing_figure(
+                    rec_container,
+                    rec_placements,
+                    title=f"{chosen_rec['dataset_label']} — {chosen_rec['algorithm']}",
+                )
+                st.plotly_chart(fig_3d_cmp, width="stretch")
+            else:
+                st.warning("No successful placement record available for this selection.")
+
+        # Automatic Research Insights
+        if insights_data:
+            st.markdown("##### Automatic Research Insights")
+            for bullet in insights_data.get("bullets", []):
+                st.markdown(f"- {bullet}")
+            if insights_data.get("scaling_interpretation"):
+                st.info(insights_data["scaling_interpretation"])
+            if insights_data.get("overall_verdict"):
+                st.markdown(f"**Overall Assessment:** {insights_data['overall_verdict']}")
+
+        # Experiment History Table
+        with st.expander("Individual Experiment Run History & Failure Log"):
+            hist_cols = [
+                "experiment_id", "dataset_id", "algorithm", "random_seed",
+                "packages_packed", "packages_rejected", "volume_utilisation_percent",
+                "weight_utilisation_percent", "total_runtime_sec", "solver_sec",
+                "candidate_count", "qubo_variables", "qubo_interactions",
+                "repair_added_count", "qubo_dropped_count", "feasible", "status", "error",
+            ]
+            st.dataframe(runs_df[[c for c in hist_cols if c in runs_df.columns]], hide_index=True, width="stretch")
