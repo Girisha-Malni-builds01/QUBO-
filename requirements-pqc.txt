@@ -1,0 +1,2 @@
+# Install after the base requirements. Requires Git, CMake and a C compiler.
+liboqs-python>=0.16.0.2

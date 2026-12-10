@@ -1,8 +1,15 @@
 .venv/
 __pycache__/
+.pytest_cache/
+.streamlit/
 *.py[cod]
 *$py.class
-.pytest_cache/
 .DS_Store
 *.log
 .env
+
+# Local PQC demo keys and generated secret/sensitive envelopes
+pqc_keys/
+*.b64
+results/secure_manifest.json
+results/verified_manifest.json

@@ -1,0 +1,98 @@
+[
+  {
+    "package_id": "P01",
+    "length": 1200,
+    "width": 800,
+    "height": 700,
+    "weight": 120,
+    "can_rotate": true
+  },
+  {
+    "package_id": "P02",
+    "length": 1000,
+    "width": 600,
+    "height": 500,
+    "weight": 90,
+    "can_rotate": true
+  },
+  {
+    "package_id": "P03",
+    "length": 800,
+    "width": 600,
+    "height": 400,
+    "weight": 65,
+    "can_rotate": true
+  },
+  {
+    "package_id": "P04",
+    "length": 1500,
+    "width": 900,
+    "height": 800,
+    "weight": 180,
+    "can_rotate": true
+  },
+  {
+    "package_id": "P05",
+    "length": 700,
+    "width": 500,
+    "height": 400,
+    "weight": 45,
+    "can_rotate": true
+  },
+  {
+    "package_id": "P06",
+    "length": 1100,
+    "width": 700,
+    "height": 600,
+    "weight": 100,
+    "can_rotate": true
+  },
+  {
+    "package_id": "P07",
+    "length": 900,
+    "width": 700,
+    "height": 500,
+    "weight": 75,
+    "can_rotate": true
+  },
+  {
+    "package_id": "P08",
+    "length": 1300,
+    "width": 800,
+    "height": 600,
+    "weight": 140,
+    "can_rotate": true
+  },
+  {
+    "package_id": "P09",
+    "length": 600,
+    "width": 500,
+    "height": 300,
+    "weight": 30,
+    "can_rotate": false
+  },
+  {
+    "package_id": "P10",
+    "length": 1000,
+    "width": 800,
+    "height": 700,
+    "weight": 110,
+    "can_rotate": true
+  },
+  {
+    "package_id": "P11",
+    "length": 750,
+    "width": 550,
+    "height": 450,
+    "weight": 55,
+    "can_rotate": true
+  },
+  {
+    "package_id": "P12",
+    "length": 950,
+    "width": 650,
+    "height": 550,
+    "weight": 85,
+    "can_rotate": true
+  }
+]

@@ -1,0 +1,156 @@
+{
+  "summary": [
+    {
+      "scenario": "sample_20ft_12",
+      "method": "Classical FFD",
+      "runs": 1,
+      "feasible_runs": 1,
+      "mean_packed": 12,
+      "mean_utilisation_pct": 14.969,
+      "stdev_utilisation_pct": 0.0,
+      "mean_runtime_sec": 0.004475,
+      "stdev_runtime_sec": 0.0,
+      "mean_peak_memory_kb": 11.05
+    },
+    {
+      "scenario": "sample_20ft_12",
+      "method": "Hybrid QUBO + repair",
+      "runs": 5,
+      "feasible_runs": 5,
+      "mean_packed": 12,
+      "mean_utilisation_pct": 14.969,
+      "stdev_utilisation_pct": 0.0,
+      "mean_runtime_sec": 0.395808,
+      "stdev_runtime_sec": 0.020113,
+      "mean_peak_memory_kb": 3391.21
+    },
+    {
+      "scenario": "tight_payload_20",
+      "method": "Classical FFD",
+      "runs": 1,
+      "feasible_runs": 1,
+      "mean_packed": 8,
+      "mean_utilisation_pct": 12.637,
+      "stdev_utilisation_pct": 0.0,
+      "mean_runtime_sec": 0.000946,
+      "stdev_runtime_sec": 0.0,
+      "mean_peak_memory_kb": 3.84
+    },
+    {
+      "scenario": "tight_payload_20",
+      "method": "Hybrid QUBO + repair",
+      "runs": 5,
+      "feasible_runs": 5,
+      "mean_packed": 9.4,
+      "mean_utilisation_pct": 12.805,
+      "stdev_utilisation_pct": 1.1794,
+      "mean_runtime_sec": 0.78389,
+      "stdev_runtime_sec": 0.001668,
+      "mean_peak_memory_kb": 410.98
+    },
+    {
+      "scenario": "no_rotation_16",
+      "method": "Classical FFD",
+      "runs": 1,
+      "feasible_runs": 1,
+      "mean_packed": 16,
+      "mean_utilisation_pct": 19.089,
+      "stdev_utilisation_pct": 0.0,
+      "mean_runtime_sec": 0.001425,
+      "stdev_runtime_sec": 0.0,
+      "mean_peak_memory_kb": 7.38
+    },
+    {
+      "scenario": "no_rotation_16",
+      "method": "Hybrid QUBO + repair",
+      "runs": 5,
+      "feasible_runs": 5,
+      "mean_packed": 16,
+      "mean_utilisation_pct": 19.089,
+      "stdev_utilisation_pct": 0.0,
+      "mean_runtime_sec": 0.5504,
+      "stdev_runtime_sec": 0.00156,
+      "mean_peak_memory_kb": 294.62
+    },
+    {
+      "scenario": "dense_40ft_30",
+      "method": "Classical FFD",
+      "runs": 1,
+      "feasible_runs": 1,
+      "mean_packed": 30,
+      "mean_utilisation_pct": 14.914,
+      "stdev_utilisation_pct": 0.0,
+      "mean_runtime_sec": 0.019651,
+      "stdev_runtime_sec": 0.0,
+      "mean_peak_memory_kb": 20.12
+    },
+    {
+      "scenario": "dense_40ft_30",
+      "method": "Hybrid QUBO + repair",
+      "runs": 5,
+      "feasible_runs": 5,
+      "mean_packed": 30,
+      "mean_utilisation_pct": 14.914,
+      "stdev_utilisation_pct": 0.0,
+      "mean_runtime_sec": 1.597998,
+      "stdev_runtime_sec": 0.005213,
+      "mean_peak_memory_kb": 740.09
+    },
+    {
+      "scenario": "stress_40ft_50",
+      "method": "Classical FFD",
+      "runs": 1,
+      "feasible_runs": 1,
+      "mean_packed": 50,
+      "mean_utilisation_pct": 27.109,
+      "stdev_utilisation_pct": 0.0,
+      "mean_runtime_sec": 0.083989,
+      "stdev_runtime_sec": 0.0,
+      "mean_peak_memory_kb": 31.23
+    },
+    {
+      "scenario": "stress_40ft_50",
+      "method": "Hybrid QUBO + repair",
+      "runs": 5,
+      "feasible_runs": 5,
+      "mean_packed": 50,
+      "mean_utilisation_pct": 27.109,
+      "stdev_utilisation_pct": 0.0,
+      "mean_runtime_sec": 4.218618,
+      "stdev_runtime_sec": 0.048986,
+      "mean_peak_memory_kb": 1766.01
+    }
+  ],
+  "reproducibility": {
+    "sample_20ft_12": {
+      "ffd_deterministic": true,
+      "hybrid_deterministic": true,
+      "repeats": 3,
+      "seed": 42
+    },
+    "tight_payload_20": {
+      "ffd_deterministic": true,
+      "hybrid_deterministic": true,
+      "repeats": 3,
+      "seed": 42
+    },
+    "no_rotation_16": {
+      "ffd_deterministic": true,
+      "hybrid_deterministic": true,
+      "repeats": 3,
+      "seed": 42
+    },
+    "dense_40ft_30": {
+      "ffd_deterministic": true,
+      "hybrid_deterministic": true,
+      "repeats": 3,
+      "seed": 42
+    },
+    "stress_40ft_50": {
+      "ffd_deterministic": true,
+      "hybrid_deterministic": true,
+      "repeats": 3,
+      "seed": 42
+    }
+  }
+}

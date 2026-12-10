@@ -1,0 +1,377 @@
+{
+  "authentic": {
+    "tamper_mode": "none",
+    "http_status": 200,
+    "accepted": true,
+    "stage": "verified_and_decrypted",
+    "error": null,
+    "server_kem_pk_bytes": 1184,
+    "server_kem_fingerprint": "37ebd3c127703e06cecbab05d15afe5d43b9e03517bdf315f7c580314cb57547",
+    "client_shared_secret_sha256": "af9fad75a0e690de8cb2e897b66aec8e7ab08019d545aa4812580a606e609dd7",
+    "server_shared_secret_sha256": "af9fad75a0e690de8cb2e897b66aec8e7ab08019d545aa4812580a606e609dd7",
+    "shared_secret_match": true,
+    "fetch_pk_ms": 11.2785,
+    "submit_rtt_ms": 1.3244,
+    "seal_details": {
+      "plaintext_bytes": 1225,
+      "kem_ciphertext_bytes": 1088,
+      "aead_ciphertext_bytes": 1241,
+      "signature_bytes": 3309,
+      "envelope_json_bytes": 7817,
+      "shared_secret_sha256": "af9fad75a0e690de8cb2e897b66aec8e7ab08019d545aa4812580a606e609dd7",
+      "kem_encaps_ms": 0.2561,
+      "aead_encrypt_ms": 7.6974,
+      "mldsa_sign_ms": 0.6319,
+      "total_seal_ms": 8.5854
+    },
+    "server_response": {
+      "accepted": true,
+      "sender_id": "cargoopt3d-dispatcher",
+      "stage": "verified_and_decrypted",
+      "container_id": "C1",
+      "placements_count": 12,
+      "envelope_wire_bytes": 7890,
+      "server_total_ms": 0.4945,
+      "details": {
+        "plaintext_bytes": 1225,
+        "shared_secret_sha256": "af9fad75a0e690de8cb2e897b66aec8e7ab08019d545aa4812580a606e609dd7",
+        "mldsa_verify_ms": 0.254,
+        "kem_decaps_ms": 0.125,
+        "aead_decrypt_ms": 0.0374,
+        "total_open_ms": 0.4165
+      },
+      "manifest": {
+        "container": {
+          "container_id": "C1",
+          "height": 2390,
+          "length": 5900,
+          "max_payload_weight": 22000,
+          "width": 2350
+        },
+        "created_utc": "2026-12-09T16:13:58.950264+00:00",
+        "metadata": {
+          "method": "Classical FFD",
+          "unplaced": []
+        },
+        "placements": [
+          {
+            "height": 800,
+            "length": 900,
+            "package_id": "P04",
+            "width": 1500,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "height": 700,
+            "length": 800,
+            "package_id": "P01",
+            "width": 1200,
+            "x": 900,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "height": 600,
+            "length": 800,
+            "package_id": "P08",
+            "width": 1300,
+            "x": 1700,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "height": 700,
+            "length": 800,
+            "package_id": "P10",
+            "width": 1000,
+            "x": 2500,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "height": 600,
+            "length": 700,
+            "package_id": "P06",
+            "width": 1100,
+            "x": 3300,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "height": 550,
+            "length": 650,
+            "package_id": "P12",
+            "width": 950,
+            "x": 4000,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "height": 500,
+            "length": 700,
+            "package_id": "P07",
+            "width": 900,
+            "x": 4650,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "height": 600,
+            "length": 500,
+            "package_id": "P02",
+            "width": 1000,
+            "x": 5350,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "height": 400,
+            "length": 600,
+            "package_id": "P03",
+            "width": 800,
+            "x": 4650,
+            "y": 900,
+            "z": 0
+          },
+          {
+            "height": 450,
+            "length": 550,
+            "package_id": "P11",
+            "width": 750,
+            "x": 4000,
+            "y": 950,
+            "z": 0
+          },
+          {
+            "height": 400,
+            "length": 500,
+            "package_id": "P05",
+            "width": 700,
+            "x": 2500,
+            "y": 1000,
+            "z": 0
+          },
+          {
+            "height": 300,
+            "length": 600,
+            "package_id": "P09",
+            "width": 500,
+            "x": 3300,
+            "y": 1100,
+            "z": 0
+          }
+        ],
+        "schema": "cargoopt3d.manifest.v1"
+      }
+    }
+  },
+  "tamper_tests": {
+    "ciphertext": {
+      "tamper_mode": "ciphertext",
+      "http_status": 403,
+      "accepted": false,
+      "stage": "mldsa_verify",
+      "error": "Manifest signature verification failed",
+      "server_kem_pk_bytes": 1184,
+      "server_kem_fingerprint": "37ebd3c127703e06cecbab05d15afe5d43b9e03517bdf315f7c580314cb57547",
+      "client_shared_secret_sha256": "ae05ceaf7574e0890208b328c287e7b2db8df59c68a30154ead6e3d0b7d0ceef",
+      "server_shared_secret_sha256": null,
+      "shared_secret_match": false,
+      "fetch_pk_ms": 0.5072,
+      "submit_rtt_ms": 0.8342,
+      "seal_details": {
+        "plaintext_bytes": 1225,
+        "kem_ciphertext_bytes": 1088,
+        "aead_ciphertext_bytes": 1241,
+        "signature_bytes": 3309,
+        "envelope_json_bytes": 7817,
+        "shared_secret_sha256": "ae05ceaf7574e0890208b328c287e7b2db8df59c68a30154ead6e3d0b7d0ceef",
+        "kem_encaps_ms": 0.1197,
+        "aead_encrypt_ms": 0.0255,
+        "mldsa_sign_ms": 0.3173,
+        "total_seal_ms": 0.4625
+      },
+      "server_response": {
+        "accepted": false,
+        "sender_id": "cargoopt3d-dispatcher",
+        "stage": "mldsa_verify",
+        "error": "Manifest signature verification failed",
+        "envelope_wire_bytes": 7890,
+        "server_total_ms": 0.2884
+      }
+    },
+    "signature": {
+      "tamper_mode": "signature",
+      "http_status": 403,
+      "accepted": false,
+      "stage": "mldsa_verify",
+      "error": "Manifest signature verification failed",
+      "server_kem_pk_bytes": 1184,
+      "server_kem_fingerprint": "37ebd3c127703e06cecbab05d15afe5d43b9e03517bdf315f7c580314cb57547",
+      "client_shared_secret_sha256": "2c63e3fae15c3a0d25ca6b4a44c40c267878c58b1fe16d1447b451a8be019733",
+      "server_shared_secret_sha256": null,
+      "shared_secret_match": false,
+      "fetch_pk_ms": 0.4553,
+      "submit_rtt_ms": 0.7425,
+      "seal_details": {
+        "plaintext_bytes": 1225,
+        "kem_ciphertext_bytes": 1088,
+        "aead_ciphertext_bytes": 1241,
+        "signature_bytes": 3309,
+        "envelope_json_bytes": 7817,
+        "shared_secret_sha256": "2c63e3fae15c3a0d25ca6b4a44c40c267878c58b1fe16d1447b451a8be019733",
+        "kem_encaps_ms": 0.1163,
+        "aead_encrypt_ms": 0.026,
+        "mldsa_sign_ms": 0.5711,
+        "total_seal_ms": 0.7134
+      },
+      "server_response": {
+        "accepted": false,
+        "sender_id": "cargoopt3d-dispatcher",
+        "stage": "mldsa_verify",
+        "error": "Manifest signature verification failed",
+        "envelope_wire_bytes": 7890,
+        "server_total_ms": 0.2429
+      }
+    },
+    "kem_ciphertext": {
+      "tamper_mode": "kem_ciphertext",
+      "http_status": 403,
+      "accepted": false,
+      "stage": "mldsa_verify",
+      "error": "Manifest signature verification failed",
+      "server_kem_pk_bytes": 1184,
+      "server_kem_fingerprint": "37ebd3c127703e06cecbab05d15afe5d43b9e03517bdf315f7c580314cb57547",
+      "client_shared_secret_sha256": "c511a812c8a4c74f75cbcb86a6bfc68ee038db6e1e47aac10d92f531765093a0",
+      "server_shared_secret_sha256": null,
+      "shared_secret_match": false,
+      "fetch_pk_ms": 0.4969,
+      "submit_rtt_ms": 0.7946,
+      "seal_details": {
+        "plaintext_bytes": 1225,
+        "kem_ciphertext_bytes": 1088,
+        "aead_ciphertext_bytes": 1241,
+        "signature_bytes": 3309,
+        "envelope_json_bytes": 7817,
+        "shared_secret_sha256": "c511a812c8a4c74f75cbcb86a6bfc68ee038db6e1e47aac10d92f531765093a0",
+        "kem_encaps_ms": 0.1018,
+        "aead_encrypt_ms": 0.0245,
+        "mldsa_sign_ms": 0.3303,
+        "total_seal_ms": 0.4566
+      },
+      "server_response": {
+        "accepted": false,
+        "sender_id": "cargoopt3d-dispatcher",
+        "stage": "mldsa_verify",
+        "error": "Manifest signature verification failed",
+        "envelope_wire_bytes": 7890,
+        "server_total_ms": 0.251
+      }
+    },
+    "aad": {
+      "tamper_mode": "aad",
+      "http_status": 403,
+      "accepted": false,
+      "stage": "mldsa_verify",
+      "error": "Manifest signature verification failed",
+      "server_kem_pk_bytes": 1184,
+      "server_kem_fingerprint": "37ebd3c127703e06cecbab05d15afe5d43b9e03517bdf315f7c580314cb57547",
+      "client_shared_secret_sha256": "24da0b84d768417cd01732365f76c47790411261f1fbe93f2291cbc8940673b9",
+      "server_shared_secret_sha256": null,
+      "shared_secret_match": false,
+      "fetch_pk_ms": 0.4487,
+      "submit_rtt_ms": 0.7747,
+      "seal_details": {
+        "plaintext_bytes": 1225,
+        "kem_ciphertext_bytes": 1088,
+        "aead_ciphertext_bytes": 1241,
+        "signature_bytes": 3309,
+        "envelope_json_bytes": 7817,
+        "shared_secret_sha256": "24da0b84d768417cd01732365f76c47790411261f1fbe93f2291cbc8940673b9",
+        "kem_encaps_ms": 0.1058,
+        "aead_encrypt_ms": 0.019,
+        "mldsa_sign_ms": 0.44,
+        "total_seal_ms": 0.5648
+      },
+      "server_response": {
+        "accepted": false,
+        "sender_id": "cargoopt3d-dispatcher",
+        "stage": "mldsa_verify",
+        "error": "Manifest signature verification failed",
+        "envelope_wire_bytes": 7874,
+        "server_total_ms": 0.2709
+      }
+    },
+    "nonce": {
+      "tamper_mode": "nonce",
+      "http_status": 403,
+      "accepted": false,
+      "stage": "mldsa_verify",
+      "error": "Manifest signature verification failed",
+      "server_kem_pk_bytes": 1184,
+      "server_kem_fingerprint": "37ebd3c127703e06cecbab05d15afe5d43b9e03517bdf315f7c580314cb57547",
+      "client_shared_secret_sha256": "ed3e0a644e7b8596fbcdecb3ad4cd67735d034b1e2f1a70d008bde72c2ee4e87",
+      "server_shared_secret_sha256": null,
+      "shared_secret_match": false,
+      "fetch_pk_ms": 0.4351,
+      "submit_rtt_ms": 0.7293,
+      "seal_details": {
+        "plaintext_bytes": 1225,
+        "kem_ciphertext_bytes": 1088,
+        "aead_ciphertext_bytes": 1241,
+        "signature_bytes": 3309,
+        "envelope_json_bytes": 7817,
+        "shared_secret_sha256": "ed3e0a644e7b8596fbcdecb3ad4cd67735d034b1e2f1a70d008bde72c2ee4e87",
+        "kem_encaps_ms": 0.1004,
+        "aead_encrypt_ms": 0.018,
+        "mldsa_sign_ms": 0.3165,
+        "total_seal_ms": 0.4349
+      },
+      "server_response": {
+        "accepted": false,
+        "sender_id": "cargoopt3d-dispatcher",
+        "stage": "mldsa_verify",
+        "error": "Manifest signature verification failed",
+        "envelope_wire_bytes": 7890,
+        "server_total_ms": 0.232
+      }
+    },
+    "untrusted_signer": {
+      "tamper_mode": "untrusted_signer",
+      "http_status": 403,
+      "accepted": false,
+      "stage": "mldsa_verify",
+      "error": "Manifest signature verification failed",
+      "server_kem_pk_bytes": 1184,
+      "server_kem_fingerprint": "37ebd3c127703e06cecbab05d15afe5d43b9e03517bdf315f7c580314cb57547",
+      "client_shared_secret_sha256": "3fac76427d57bed3a766cb6d8253db2946ae9847ab10c4962e1a4ebbed5fea8d",
+      "server_shared_secret_sha256": null,
+      "shared_secret_match": false,
+      "fetch_pk_ms": 0.4333,
+      "submit_rtt_ms": 0.7213,
+      "seal_details": {
+        "plaintext_bytes": 1225,
+        "kem_ciphertext_bytes": 1088,
+        "aead_ciphertext_bytes": 1241,
+        "signature_bytes": 3309,
+        "envelope_json_bytes": 7817,
+        "shared_secret_sha256": "3fac76427d57bed3a766cb6d8253db2946ae9847ab10c4962e1a4ebbed5fea8d",
+        "kem_encaps_ms": 0.0956,
+        "aead_encrypt_ms": 0.018,
+        "mldsa_sign_ms": 0.2319,
+        "total_seal_ms": 0.3455
+      },
+      "server_response": {
+        "accepted": false,
+        "sender_id": "cargoopt3d-dispatcher",
+        "stage": "mldsa_verify",
+        "error": "Manifest signature verification failed",
+        "envelope_wire_bytes": 7890,
+        "server_total_ms": 0.2279
+      }
+    }
+  },
+  "isolated_aes_gcm_tamper_rejected": true
+}
