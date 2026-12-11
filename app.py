@@ -867,16 +867,20 @@ with pqc_tab:
             st.write(f"Current manifest payload: `{len(canonical_json_bytes(active_manifest)):,} bytes` ({len(active_placements)} placements)")
 
             if st.button("Establish Shared Secret & Transmit Manifest", type="primary", use_container_width=True):
-                sender_pk, sender_sk = sig_keygen()
-                recipient_pk, recipient_sk = kem_keygen()
-                with running_server({"cargoopt3d-dispatcher": sender_pk}, (recipient_pk, recipient_sk)) as (_, url):
-                    session_res = run_client_session(
-                        url,
-                        active_manifest,
-                        sender_sk,
-                        tamper_mode=None if tamper_choice == "none" else tamper_choice,
-                    )
-                st.session_state["pqc_session_res"] = session_res
+                try:
+                    sender_pk, sender_sk = sig_keygen()
+                    recipient_pk, recipient_sk = kem_keygen()
+                    with running_server({"cargoopt3d-dispatcher": sender_pk}, (recipient_pk, recipient_sk)) as (_, url):
+                        session_res = run_client_session(
+                            url,
+                            active_manifest,
+                            sender_sk,
+                            tamper_mode=None if tamper_choice == "none" else tamper_choice,
+                        )
+                    st.session_state["pqc_session_res"] = session_res
+                except Exception as exc:
+                    st.error(f"PQC demonstration unavailable in this environment: {exc}")
+                    st.info("Install liboqs and liboqs-python (`pip install -r requirements-pqc.txt`) to run live ML-KEM/ML-DSA operations.")
 
     with pqc_c2:
         with st.container(border=True):
