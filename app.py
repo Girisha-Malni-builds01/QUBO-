@@ -14,6 +14,7 @@ from src.classical.ffd import first_fit_decreasing
 from src.evaluation.experiments import (
     SCENARIO_SPECS,
     generate_experiment_insights,
+    load_packages_csv,
     load_scenario,
     persist_experiment_bundle,
     run_dataset_experiment,
@@ -23,7 +24,7 @@ from src.evaluation.experiments import (
 from src.feasibility import validate_packing
 from src.hybrid.solver import detect_solver_backend, run_hybrid
 from src.io_utils import load_packages, packages_from_upload
-from src.models import Container, Placement
+from src.models import Container, Package, Placement
 from src.visualisation.container_3d import CAMERA_PRESETS, package_color_map, packing_figure
 from pqc.client import run_client_session
 from pqc.kem import generate_keypair as kem_keygen
@@ -260,23 +261,34 @@ def _ensure_session_defaults():
         st.session_state["max_candidates"] = 8
     if "active_method" not in st.session_state:
         st.session_state["active_method"] = "classical"
+    if "builtin_dataset" not in st.session_state:
+        st.session_state["builtin_dataset"] = "final_demo_15"
 
 
 _ensure_session_defaults()
 
-# Load packages (sample or uploaded)
-sample_packages = load_packages(ROOT / "data" / "sample_packages.json")
+# Load packages (built-in dataset or uploaded/edited)
+BUILTIN_DATASETS = {
+    "final_demo_15": ("Final Demo (15 pkgs, incl. rejection)", ROOT / "data" / "final_demo_15.csv"),
+    "sample_12": ("Sample Dataset (12 pkgs)", ROOT / "data" / "sample_packages.json"),
+    "small_10": ("Small Scenario (10 pkgs)", ROOT / "data" / "scenario_small_10.csv"),
+    "medium_15": ("Medium Scenario (15 pkgs)", ROOT / "data" / "scenario_medium_15.csv"),
+    "large_20": ("Larger Scenario (20 pkgs)", ROOT / "data" / "scenario_large_20.csv"),
+}
+
 if "uploaded_packages" in st.session_state and st.session_state["uploaded_packages"] is not None:
     packages = st.session_state["uploaded_packages"]
-    dataset_label = st.session_state.get("uploaded_name", "Uploaded dataset")
+    dataset_label = st.session_state.get("uploaded_name", "Custom / Edited dataset")
 else:
-    packages = sample_packages
-    dataset_label = "Sample dataset (12 packages)"
+    ds_label, ds_path = BUILTIN_DATASETS[st.session_state["builtin_dataset"]]
+    packages = load_packages(ds_path) if ds_path.suffix == ".json" else load_packages_csv(ds_path)
+    dataset_label = ds_label
 
 color_map = package_color_map(packages)
+backend_status = detect_solver_backend("simulated_annealing")
 
 # Top Header Bar
-h_left, h_mid, h_btn1, h_btn2 = st.columns([3.2, 2.2, 1.3, 1.3])
+h_left, h_mid, h_btn1, h_btn2 = st.columns([3.0, 2.4, 1.3, 1.3])
 with h_left:
     st.markdown(
         '<div class="co-brand">'
@@ -287,7 +299,10 @@ with h_left:
         unsafe_allow_html=True,
     )
 with h_mid:
-    st.caption(f"Active dataset: **{dataset_label}**")
+    st.caption(
+        f"Dataset: **{dataset_label}** | "
+        f"Solver: `{backend_status['solver_backend']}`"
+    )
 
 # Determine current container from session state
 preset_name = st.session_state["container_preset"]
@@ -345,7 +360,19 @@ with h_btn2:
 
 if st.session_state["show_importer"]:
     with st.container(border=True):
-        imp_c1, imp_c2 = st.columns([3, 1])
+        imp_c0, imp_c1, imp_c2 = st.columns([1.6, 2.4, 1.0])
+        with imp_c0:
+            ds_key = st.selectbox(
+                "Built-in dataset",
+                list(BUILTIN_DATASETS.keys()),
+                index=list(BUILTIN_DATASETS.keys()).index(st.session_state["builtin_dataset"]),
+                format_func=lambda k: BUILTIN_DATASETS[k][0],
+            )
+            if ds_key != st.session_state["builtin_dataset"]:
+                st.session_state["builtin_dataset"] = ds_key
+                st.session_state["uploaded_packages"] = None
+                st.session_state["show_importer"] = False
+                st.rerun()
         with imp_c1:
             uploaded = st.file_uploader("Upload package list (CSV or JSON)", type=["csv", "json"])
             if uploaded is not None:
@@ -358,9 +385,9 @@ if st.session_state["show_importer"]:
                 except Exception as exc:
                     st.error(f"Could not parse file: {exc}")
         with imp_c2:
-            if st.button("Reset to Sample Dataset", use_container_width=True):
+            if st.button("Reset to Default Demo", use_container_width=True):
                 st.session_state["uploaded_packages"] = None
-                st.session_state["uploaded_name"] = "Sample dataset"
+                st.session_state["builtin_dataset"] = "final_demo_15"
                 st.session_state["show_importer"] = False
                 st.rerun()
 
@@ -475,6 +502,73 @@ with main_tab:
 
     if sum(p.weight for p in packages) > container.max_payload_weight:
         st.warning("Total package weight exceeds container payload capacity; some packages remain unplaced.")
+
+    with st.expander("Package Management (Add or Edit Packages)", expanded=False):
+        pm_col1, pm_col2 = st.columns([2.1, 1.1])
+        with pm_col1:
+            edit_df = pd.DataFrame([
+                {
+                    "package_id": p.package_id,
+                    "length": p.length,
+                    "width": p.width,
+                    "height": p.height,
+                    "weight": p.weight,
+                    "can_rotate": p.can_rotate,
+                }
+                for p in packages
+            ])
+            edited_df = st.data_editor(
+                edit_df,
+                hide_index=True,
+                num_rows="dynamic",
+                width="stretch",
+                key="pkg_editor",
+            )
+            if st.button("Apply Package Edits", use_container_width=False):
+                try:
+                    updated = [
+                        Package(
+                            package_id=str(row["package_id"]),
+                            length=int(row["length"]),
+                            width=int(row["width"]),
+                            height=int(row["height"]),
+                            weight=float(row["weight"]),
+                            can_rotate=bool(row["can_rotate"]),
+                        )
+                        for row in edited_df.to_dict(orient="records")
+                        if str(row.get("package_id", "")).strip()
+                    ]
+                    if len({p.package_id for p in updated}) != len(updated):
+                        st.error("Package IDs must be unique.")
+                    elif not updated:
+                        st.error("At least one package is required.")
+                    else:
+                        st.session_state["uploaded_packages"] = updated
+                        st.session_state["uploaded_name"] = f"Edited ({len(updated)} pkgs)"
+                        st.rerun()
+                except Exception as exc:
+                    st.error(f"Invalid package specification: {exc}")
+        with pm_col2:
+            st.markdown("**Quick Add Package**")
+            new_id = st.text_input("Package ID", value=f"P{len(packages)+1:02d}")
+            qa1, qa2, qa3 = st.columns(3)
+            new_l = qa1.number_input("L (mm)", min_value=10, value=800, step=50)
+            new_w = qa2.number_input("W (mm)", min_value=10, value=600, step=50)
+            new_h = qa3.number_input("H (mm)", min_value=10, value=500, step=50)
+            qa4, qa5 = st.columns(2)
+            new_wt = qa4.number_input("Weight (kg)", min_value=0.1, value=75.0, step=5.0)
+            new_rot = qa5.checkbox("Can rotate", value=True)
+            if st.button("Add Package", type="primary", use_container_width=True):
+                if any(p.package_id == new_id.strip() for p in packages):
+                    st.error(f"Package ID '{new_id}' already exists.")
+                else:
+                    try:
+                        new_pkg = Package(new_id.strip(), int(new_l), int(new_w), int(new_h), float(new_wt), bool(new_rot))
+                        st.session_state["uploaded_packages"] = list(packages) + [new_pkg]
+                        st.session_state["uploaded_name"] = f"Custom ({len(packages)+1} pkgs)"
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(f"Invalid package: {exc}")
 
     # 3. Bottom Split: Left Tabbed Panel + Right 3D Viewport
     left_col, right_col = st.columns([1.05, 1.85], gap="medium")
@@ -625,6 +719,19 @@ with main_tab:
                     f"- Weight violation: `{active_metrics['weight_violation']}`\n"
                     f"- Elevated boxes without vertical support (diagnostic only): `{active_metrics['unsupported_placements']}`"
                 )
+                if "hybrid" in st.session_state:
+                    hd = st.session_state["hybrid"]["details"]
+                    rs = hd.get("repair_stats", {})
+                    st.markdown("**Hybrid QUBO & Solver Telemetry**")
+                    st.write(
+                        f"- Energy: `{hd.get('energy')}` | Candidates: `{hd.get('candidates')}` | "
+                        f"Vars/Edges: `{hd.get('qubo_variables')}/{hd.get('qubo_interactions')}`\n"
+                        f"- Timings (s): cand `{hd.get('candidate_generation_sec', 0):.4f}`, "
+                        f"build `{hd.get('qubo_build_sec', 0):.4f}`, "
+                        f"solver `{hd.get('solver_sec', 0):.4f}`, "
+                        f"repair `{hd.get('repair_sec', 0):.4f}`\n"
+                        f"- Repair: dropped `{rs.get('qubo_dropped_count', 0)}`, added `{rs.get('repair_added_count', 0)}`"
+                    )
                 st.caption(
                     "Note: CargoOpt3D models axis-aligned cuboids, orthogonal rotations, non-overlap, "
                     "bounds, and scalar payload weight. It does not model gravity, load-bearing, "
@@ -657,7 +764,7 @@ with main_tab:
                     ])
                     st.dataframe(pl_df, hide_index=True, height=180, width="stretch")
 
-                d1, d2 = st.columns(2)
+                d1, d2, d3 = st.columns(3)
                 with d1:
                     st.download_button(
                         "Packing JSON",
@@ -675,6 +782,16 @@ with main_tab:
                         data=pd.DataFrame(comp_rows).to_csv(index=False),
                         file_name="cargoopt3d_comparison.csv",
                         mime="text/csv",
+                        use_container_width=True,
+                    )
+                with d3:
+                    meta_path = ROOT / "results" / "experiment_metadata.json"
+                    meta_data = meta_path.read_text(encoding="utf-8") if meta_path.exists() else json.dumps(backend_status, indent=2)
+                    st.download_button(
+                        "Metadata JSON",
+                        data=meta_data,
+                        file_name="experiment_metadata.json",
+                        mime="application/json",
                         use_container_width=True,
                     )
 

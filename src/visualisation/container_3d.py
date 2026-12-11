@@ -53,7 +53,8 @@ def _edge_trace_points(vertices):
     return xs, ys, zs
 
 
-def packing_figure(container, placements, title="", color_map=None, camera_preset="Isometric"):
+def packing_figure(container, placements, title="", color_map=None,
+                   camera_preset="Isometric", show_labels=True):
     fig = go.Figure()
 
     # Container wireframe (subtle crisp gray)
@@ -117,6 +118,18 @@ def packing_figure(container, placements, title="", color_map=None, camera_prese
             x=all_edge_x, y=all_edge_y, z=all_edge_z,
             mode="lines",
             line=dict(color="#1e293b", width=2.2),
+            showlegend=False,
+            hoverinfo="skip",
+        ))
+
+    if show_labels and placements:
+        fig.add_trace(go.Scatter3d(
+            x=[p.x + p.length / 2.0 for p in placements],
+            y=[p.y + p.width / 2.0 for p in placements],
+            z=[p.z + p.height + 20.0 for p in placements],
+            mode="text",
+            text=[p.package_id for p in placements],
+            textfont=dict(size=10, color="#0f172a"),
             showlegend=False,
             hoverinfo="skip",
         ))
